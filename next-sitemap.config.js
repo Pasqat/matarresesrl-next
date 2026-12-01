@@ -97,10 +97,21 @@ function lastmods() {
 // Priorità per-rotta: home > pagine principali > liste > dettaglio > legali.
 function priorityFor(path) {
   if (path === '/') return 1.0
-  if (['/servizi', '/prodotti', '/azienda', '/contatti', '/settori'].includes(path))
+  if (
+    ['/servizi', '/prodotti', '/azienda', '/contatti', '/settori'].includes(
+      path,
+    )
+  )
     return 0.9
   if (
-    ['/news', '/eventi', '/realizzazioni', '/faq', '/ricerca', '/lavora-con-noi'].includes(path)
+    [
+      '/news',
+      '/eventi',
+      '/realizzazioni',
+      '/faq',
+      '/ricerca',
+      '/lavora-con-noi',
+    ].includes(path)
   )
     return 0.8
   if (['/privacy-policy', '/cookie-policy'].includes(path)) return 0.3
@@ -127,7 +138,9 @@ module.exports = {
       }
     } catch (err) {
       // Pannello irraggiungibile: meglio una sitemap senza dettagli che un deploy fallito.
-      console.warn(`ATTENZIONE sitemap senza news/realizzazioni/eventi: ${err.message}`)
+      console.warn(
+        `ATTENZIONE sitemap senza news/realizzazioni/eventi: ${err.message}`,
+      )
       return []
     }
     return paths
@@ -137,6 +150,9 @@ module.exports = {
     '/404',
     '/server-sitemap.xml',
     '/dev/*',
+    // noindex: non vanno proposte a Google
+    '/privacy-policy',
+    '/cookie-policy',
   ],
   // Pagine statiche senza lastmod (meglio nessuna data che quella della build);
   // dettagli, elenchi e home con la data vera presa dal pannello.
