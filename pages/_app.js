@@ -8,7 +8,7 @@ import {useEffect, useState} from 'react'
 import {useRouter} from 'next/router'
 import * as fbq from '../lib/fpixel'
 import * as gtag from '../lib/gtm'
-import CookieConsent, {getCookieConsentValue} from 'react-cookie-consent'
+import CookieConsent, {Cookies, getCookieConsentValue} from 'react-cookie-consent'
 
 import ScrollToTop from '../components/ScrollToTop'
 import SmoothScroll from '../components/SmoothScroll'
@@ -41,52 +41,82 @@ const editorial = localFont({
   adjustFontFallback: 'Times New Roman',
 })
 
+// Cookie CookieConsent: 'true' tutto, 'false' niente, 'statistiche' o 'marketing' una sola categoria
+const consensiDa = v => ({
+  statistiche: v === 'true' || v === 'statistiche',
+  marketing: v === 'true' || v === 'marketing',
+})
+const valoreDi = ({statistiche, marketing}) =>
+  statistiche && marketing ? 'true' : statistiche ? 'statistiche' : marketing ? 'marketing' : 'false'
+
+// PageView a ogni pagina; ViewContent sulle pagine settore
+const traccia = percorso => {
+  fbq.pageview()
+  const settore = percorso.match(/^\/settori\/([^/?#]+)/)
+  if (settore) fbq.event('ViewContent', {content_name: settore[1], content_category: 'settore'})
+}
+
 function MyApp({Component, pageProps}) {
   const router = useRouter()
-  const [isCookieConsentAccept, setIsCookieConsentAccept] = useState(null)
+  // null = cookie non ancora letto, poi {statistiche, marketing}
+  const [consensi, setConsensi] = useState(null)
   // Il banner è già nell'HTML del server (così compare subito, non dopo il JavaScript);
   // a chi ha già scelto lo nasconde prima del disegno lo script in _document.js
   const [sceltaFatta, setSceltaFatta] = useState(false)
 
   useEffect(() => {
     const valore = getCookieConsentValue()
-    setIsCookieConsentAccept(valore === 'true')
+    setConsensi(consensiDa(valore))
     setSceltaFatta(valore !== undefined)
   }, [])
 
+  // navigazioni interne: senza script caricati sono no-op
   useEffect(() => {
-    if (isCookieConsentAccept === null) return
-
-    if (isCookieConsentAccept) {
-      // this pageviewonly triggers th first time (it's important for Pixel to have real information)
-      fbq.pageview()
-
-      const handleRouteChange = url => {
-        fbq.pageview()
-        gtag.pageview(url)
-      }
-
-      router.events.on('routeChangeComplete', handleRouteChange)
-      return () => {
-        router.events.off('routeChangeComplete', handleRouteChange)
-      }
+    const handleRouteChange = url => {
+      traccia(url)
+      gtag.pageview(url)
     }
-  }, [router.events, isCookieConsentAccept])
+    router.events.on('routeChangeComplete', handleRouteChange)
+    return () => router.events.off('routeChangeComplete', handleRouteChange)
+  }, [router.events])
 
-  const consentGrantedAdStorage = () => {
-    window.gtag?.('consent', 'update', {
-      ad_storage: 'granted',
-      ad_user_data: 'granted',
-      ad_personalization: 'granted',
-      analytics_storage: 'granted',
+  // prima pagina: appena il pixel è montato (il suo <Script> gira prima di questo effetto)
+  useEffect(() => {
+    if (consensi?.marketing) traccia(window.location.pathname)
+  }, [consensi])
+
+  // Contact su telefono, email e WhatsApp; esclusi i «condividi» (mailto:? e wa.me/?)
+  useEffect(() => {
+    const suClic = e => {
+      if (
+        e.target.closest?.(
+          'a[href^="tel:"], a[href^="mailto:"]:not([href^="mailto:?"]), a[href^="https://wa.me/"]:not([href^="https://wa.me/?"])',
+        )
+      )
+        fbq.event('Contact')
+    }
+    document.addEventListener('click', suClic)
+    return () => document.removeEventListener('click', suClic)
+  }, [])
+
+  const salvaScelte = e => {
+    e.preventDefault()
+    const dati = new FormData(e.currentTarget)
+    const scelte = {statistiche: dati.has('statistiche'), marketing: dati.has('marketing')}
+    Cookies.set('CookieConsent', valoreDi(scelte), {
+      expires: 365,
+      sameSite: 'lax',
+      secure: window.location.protocol === 'https:',
     })
+    setConsensi(scelte)
+    setSceltaFatta(true)
   }
 
   return (
     <>
       <PlausibleProvider domain="www.matarrese.it">
         {/* Global Site Code Pixel - Facebook Pixel */}
-        {isCookieConsentAccept ? (
+        {consensi?.marketing && fbq.inProduzione() ? (
           <>
             <Script id="fb-pixel" strategy="afterInteractive">
               {`
@@ -104,8 +134,8 @@ function MyApp({Component, pageProps}) {
           </>
         ) : null}
         {/* GTM (e i tag che carica, es. LinkedIn) solo dopo il consenso, come in produzione:
-            prima nessun cookie di terze parti. Caricato dopo "Accetto", il consenso è già concesso. */}
-        {isCookieConsentAccept ? (
+            prima nessun cookie di terze parti. Il consenso di default segue le categorie scelte. */}
+        {consensi?.statistiche || consensi?.marketing ? (
           <>
             <Script
               id="google-tag-manager"
@@ -117,10 +147,10 @@ function MyApp({Component, pageProps}) {
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('consent', 'default', {
-                'ad_storage': 'granted',
-                'ad_user_data': 'granted',
-                'ad_personalization': 'granted',
-                'analytics_storage': 'granted'
+                'ad_storage': '${consensi.marketing ? 'granted' : 'denied'}',
+                'ad_user_data': '${consensi.marketing ? 'granted' : 'denied'}',
+                'ad_personalization': '${consensi.marketing ? 'granted' : 'denied'}',
+                'analytics_storage': '${consensi.statistiche ? 'granted' : 'denied'}'
               });
               gtag('js', new Date());
               gtag('config', '${gtag.GTM_ID}');
@@ -140,14 +170,13 @@ function MyApp({Component, pageProps}) {
         <CookieConsent
           visible={sceltaFatta ? 'hidden' : 'show'}
           onAccept={() => {
-            setIsCookieConsentAccept(true)
+            setConsensi({statistiche: true, marketing: true})
             setSceltaFatta(true)
-            consentGrantedAdStorage()
           }}
           containerClasses="cookie-banner"
           enableDeclineButton
           onDecline={() => {
-            setIsCookieConsentAccept(false)
+            setConsensi({statistiche: false, marketing: false})
             setSceltaFatta(true)
             return router.reload(window.location.pathname)
           }}
@@ -178,6 +207,18 @@ function MyApp({Component, pageProps}) {
           >
             Qui le info sui cookies utilizzati
           </a>
+          <details className="cookie-scelte">
+            <summary>Personalizza</summary>
+            <form onSubmit={salvaScelte}>
+              <label>
+                <input type="checkbox" name="statistiche" /> Statistiche (Google Analytics)
+              </label>
+              <label>
+                <input type="checkbox" name="marketing" /> Marketing (Meta Pixel, Google Ads, LinkedIn)
+              </label>
+              <button type="submit">Salva la scelta</button>
+            </form>
+          </details>
         </CookieConsent>
       </PlausibleProvider>
     </>

@@ -143,6 +143,9 @@ export default function Footer({invito = true}) {
               <a href="mailto:matarrese@matarrese.it" className={link}>
                 matarrese@matarrese.it
               </a>
+              <a href="https://wa.me/393939508726" target="_blank" rel="noreferrer" className={link}>
+                WhatsApp
+              </a>
               <Link href="/contatti#showroom" className={link}>
                 Come raggiungerci
               </Link>

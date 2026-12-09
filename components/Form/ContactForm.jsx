@@ -190,7 +190,7 @@ export default function ContactForm({
         text: 'Grazie, ti ricontatteremo al più presto',
         isError: false,
       })
-      fbq.event('Contact')
+      fbq.event('Lead')
       gtmEvent('contact')
       plausible('Contatti', {props: {form_location: 'Contact Form'}})
       setForm({

@@ -28,7 +28,7 @@ export default function PrivacyPolicy() {
         <section className="bg-[var(--carta)] py-20 lg:py-28">
           <div className="site-shell cin-legale">
             <p className="cin-legale-versione">
-              Versione 2.0 del 3 novembre 2026
+              Versione 2.1 del 9 dicembre 2026
             </p>
             <p>
               Questa informativa spiega quali dati personali raccogliamo quando
@@ -151,8 +151,9 @@ export default function PrivacyPolicy() {
 
             <h3>Cookie e strumenti di terze parti</h3>
             <p>
-              Senza il tuo consenso il sito usa solo cookie tecnici. Solo se
-              scegli «Accetto tutti i cookies» nel banner vengono attivati{' '}
+              Senza il tuo consenso il sito usa solo cookie tecnici. Solo se li
+              accetti nel banner, tutti o per categoria (statistiche, marketing),
+              vengono attivati{' '}
               <strong>Google Analytics</strong>, il{' '}
               <strong>Conversion Linker di Google Ads</strong>, il{' '}
               <strong>Meta Pixel</strong> e il{' '}

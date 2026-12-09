@@ -538,7 +538,7 @@ export default function ContactModal({
         })
       } else {
         plausible('Contatti', {props: {form_location: `Modal ${variant}`}})
-        fbq.event('Contact')
+        fbq.event('Lead')
         gtmEvent('contact', {formLocation: `Modal ${variant}`})
       }
       setInviato(true)

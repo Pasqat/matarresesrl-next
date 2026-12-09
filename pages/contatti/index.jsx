@@ -101,6 +101,14 @@ export default function Contatti({groups}) {
               >
                 matarrese@matarrese.it
               </a>
+              <a
+                href="https://wa.me/393939508726"
+                target="_blank"
+                rel="noreferrer"
+                className="type-display whitespace-nowrap text-[clamp(18px,2.4vw,32px)] transition-colors hover:text-fiamma"
+              >
+                WhatsApp
+              </a>
               <StatoApertura />
             </div>
           </div>

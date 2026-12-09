@@ -76,6 +76,11 @@ p { text-wrap: pretty; }
 .cookie-banner button { min-height: 44px; font-size: 14px !important; font-weight: 500; border-radius: 999px !important; padding: 10px 20px !important; }
 .cookie-banner #rcc-confirm-button { color: var(--ghisa) !important; background: var(--fiamma) !important; }
 .cookie-banner #rcc-decline-button { color: var(--inox) !important; background: transparent !important; border: 1px solid rgb(201 206 210 / 0.4) !important; }
+.cookie-scelte { margin-top: 8px; }
+.cookie-scelte summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cookie-scelte form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 8px; }
+.cookie-scelte input { accent-color: var(--fiamma); }
+.cookie-scelte button { color: var(--inox); background: transparent; border: 1px solid rgb(201 206 210 / 0.4); }
 @media (max-width: 639px) {
   .cookie-banner { font-size: 13px !important; }
   .cookie-banner > div:first-child { margin: 16px 16px 8px !important; flex-basis: 100% !important; }

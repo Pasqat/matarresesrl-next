@@ -103,7 +103,7 @@ export default function CookiePolicy() {
         <section className="bg-[var(--carta)] py-20 lg:py-28">
           <div className="site-shell cin-legale">
             <p className="cin-legale-versione">
-              Versione 2.0 del 3 novembre 2026
+              Versione 2.1 del 9 dicembre 2026
             </p>
             <p>
               Questa pagina spiega quali cookie usa il sito{' '}
@@ -136,8 +136,11 @@ export default function CookiePolicy() {
                 <strong>Se scegli «Accetto tutti i cookies»</strong> si attivano
                 anche Google Analytics, il Conversion Linker di Google Ads, il
                 Meta Pixel e il LinkedIn Insight Tag, in parte tramite Google Tag
-                Manager. Sono gli unici strumenti che profilano la navigazione, e
-                lo fanno solo dopo il tuo consenso.
+                Manager. Con «Personalizza» puoi accettare solo le{' '}
+                <strong>statistiche</strong> (Google Analytics) o solo il{' '}
+                <strong>marketing</strong> (Google Ads, Meta Pixel, LinkedIn). Sono
+                gli unici strumenti che profilano la navigazione, e lo fanno solo
+                dopo il tuo consenso.
               </li>
               <li>
                 Le statistiche di base (Plausible Analytics) e la misura della
@@ -152,8 +155,8 @@ export default function CookiePolicy() {
               <li>
                 La mappa nella pagina Contatti è fornita da Google Maps: per
                 mostrarla il browser si collega ai server di Google, che ricevono
-                il tuo indirizzo IP. Per questo si carica solo se hai accettato i
-                cookie o se premi «Mostra la mappa».
+                il tuo indirizzo IP. Per questo si carica solo se hai accettato
+                tutti i cookie o se premi «Mostra la mappa».
               </li>
             </ul>
 
