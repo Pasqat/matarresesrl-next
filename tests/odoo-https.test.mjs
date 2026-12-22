@@ -55,6 +55,10 @@ test('Odoo via TLS locale: autenticazione, creazione, rifiuto e risposta incompl
       calls.push({path: req.url, xml, tls: req.socket.encrypted})
       const reply = replies.shift()
       res.setHeader('content-type', 'text/xml')
+      if (reply === 'stall') {
+        res.write('<?xml version="1.0"?><methodResponse>')
+        return
+      }
       res.end(
         '<?xml version="1.0"?><methodResponse><params><param><value>' +
           reply +
@@ -106,4 +110,17 @@ test('Odoo via TLS locale: autenticazione, creazione, rifiuto e risposta incompl
   replies = ['<int>37</int>', '<boolean>0</boolean>']
   await assert.rejects(maybeCreateOdooLead(dati), /create lead failed/)
   assert.equal(calls.length, 5)
+  replies = ['<boolean>1</boolean>']
+  await assert.rejects(maybeCreateOdooLead(dati), /auth failed/)
+  assert.equal(calls.length, 6)
+  replies = ['<int>37</int>', '<string>123</string>']
+  await assert.rejects(maybeCreateOdooLead(dati), /create lead failed/)
+  assert.equal(calls.length, 8)
+  await t.test('Risposta parziale in creazione, timeout senza ritentare', {
+    timeout: 9000,
+  }, async () => {
+    replies = ['<int>37</int>', 'stall']
+    await assert.rejects(maybeCreateOdooLead(dati), /timeout durante execute_kw/)
+    assert.equal(calls.length, 10)
+  })
 })

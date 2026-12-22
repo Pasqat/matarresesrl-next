@@ -117,6 +117,22 @@ test('Consenso, recapiti e allegati obbligatori', async t => {
     controllaCv({...cv, dati: 'a'.repeat(Math.ceil(CV_MAX / 3) * 4 + 4)}).error,
   )
 })
+test('ID Odoo errati bloccano il CRM prima della connessione', async t => {
+  const {xml} = ambiente(t)
+  for (const key of ['ODOO_TAG_ID', 'ODOO_SOURCE_ID']) {
+    const saved = process.env[key]
+    try {
+      for (const value of ['0', '-1', '14abc', '1.2', '2147483648', ' ']) {
+        process.env[key] = value
+        await assert.rejects(maybeCreateOdooLead(dati), new RegExp(key))
+      }
+    } finally {
+      if (saved === undefined) delete process.env[key]
+      else process.env[key] = saved
+    }
+  }
+  assert.equal(xml.length, 0)
+})
 test('Se Resend non conferma non si crea il lead', async t => {
   const {invia, xml} = ambiente(t, {mail: 503})
   assert.equal(await invia(dati), 502)
