@@ -115,7 +115,13 @@ export default function Home({
           image={posterImg}
           alt="L’arena del gusto nella sede Matarrese di Alberobello"
           objectPosition="50% 50%"
-          video={[{src: '/video/sede-1920.mp4'}]}
+          video={[
+            {
+              src: '/video/sede-1920-av1.mp4',
+              type: 'video/mp4; codecs="av01.0.08M.10"',
+            },
+            {src: '/video/sede-1920.mp4'},
+          ]}
           eyebrow="Alberobello · Puglia"
           riga="Diamo forma alla tua idea"
           accento="di ristorazione."
