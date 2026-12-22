@@ -3,6 +3,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+// Le schede piccole sono larghe al massimo metà griglia su tablet e un
+// quarto su desktop. Conserviamo l'originale per le grandi e gli schermi densi.
+const mobile = '(max-width: 800px)'
+const schedaPiccola = `${mobile}, (max-width: 1920px) and (max-resolution: 1.5dppx)`
+
 export default function GrigliaRivista({items, visibili = items.length}) {
   return (
     <ul className="cin-rivista">
@@ -12,7 +17,10 @@ export default function GrigliaRivista({items, visibili = items.length}) {
             {it.image?.src && (
               <picture>
                 {it.image.small && (
-                  <source media="(max-width: 800px)" srcSet={it.image.small} />
+                  <source
+                    media={i % 5 === 0 ? mobile : schedaPiccola}
+                    srcSet={it.image.small}
+                  />
                 )}
                 <Image
                   src={it.image.src}
