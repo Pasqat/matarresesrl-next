@@ -1,6 +1,6 @@
 // Apertura a tutto schermo della grammatica cinematica: foto che si assesta con uno zoom
 // lento, scrim doppio, testi che salgono dalla sfocatura in cascata (styles/cinema.css).
-// `voci` è la lista numerata a destra (solo da lg). `video`: sorgenti {src, media} di un loop
+// `voci` è la lista numerata a destra (solo da lg). `video`: sorgenti {src, media, type} di un loop
 // muto sopra la foto, che fa da poster e resta sola con movimento ridotto: in quel caso il video
 // non viene nemmeno inserito, così non si scarica.
 import {useEffect, useRef, useState} from 'react'
@@ -27,7 +27,7 @@ export default function HeroCinema({
   const [inPausa, setInPausa] = useState(false)
   const [conVideo, setConVideo] = useState(false)
   useEffect(() => {
-    // su telefono (o con risparmio dati) resta la sola foto: il video costava 1,3 MB e
+    // su telefono (o con risparmio dati) resta la sola foto: il video
     // Lighthouse mobile lo contava nel percorso dell'LCP (6/11/2026)
     if (
       window.matchMedia(
@@ -87,7 +87,7 @@ export default function HeroCinema({
                 key={s.src}
                 src={s.src}
                 media={s.media}
-                type="video/mp4"
+                type={s.type ?? 'video/mp4'}
               />
             ))}
           </video>
