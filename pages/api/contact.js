@@ -1,8 +1,8 @@
-import {logStructuredError} from '../../lib/logging'
-import {escapeHtml} from '../../lib/security'
+import {logStructuredError} from '../../lib/logging.js'
+import {escapeHtml} from '../../lib/security.js'
 // maybeCreateOdooLead ora usa XML-RPC per invio lead
-import {maybeCreateOdooLead} from '../../lib/odoo'
-import {controllaCv} from '../../lib/cv'
+import {maybeCreateOdooLead} from '../../lib/odoo.js'
+import {controllaCv} from '../../lib/cv.js'
 
 // Una candidatura porta il CV in base64 (fino a 3 MB di PDF, vedi lib/cv.js): il limite
 // predefinito di Next è 1 MB, quello di Vercel 4,5 MB.
@@ -272,10 +272,9 @@ export default async function handler(req, res) {
     })
 
     if (!r.ok) {
-      const payload = await r.text().catch(() => '')
+      await r.body?.cancel().catch(() => {})
       logStructuredError('resend', new Error('Resend error'), {
         status: r.status,
-        payload,
       })
       return res.status(502).json({
         error: `Invio non riuscito: riprova o chiamaci al ${numero}.`,
@@ -318,13 +317,13 @@ export default async function handler(req, res) {
           }),
         ]).finally(() => clearTimeout(scadenza))
       } catch (err) {
-        logStructuredError('maybeCreateOdooLead', err, {source})
+        logStructuredError('maybeCreateOdooLead', err)
       }
     }
 
     return res.status(200).json({ok: true})
-  } catch (err) {
-    logStructuredError('api-contact-outer', err)
+  } catch {
+    logStructuredError('api-contact-outer', new Error('Invio non riuscito'))
     return res.status(500).json({
       error: `Invio non riuscito: riprova o chiamaci al ${numero}.`,
     })
