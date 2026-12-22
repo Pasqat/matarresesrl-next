@@ -2,8 +2,9 @@
 // aspettare i 5 minuti (e una visita) dell'ISR. Body: {voci: ['eventi/slug', 'articoli/slug',
 // 'realizzazioni/slug', 'annunci/slug', 'sito']}; chiave in Authorization: Bearer <SEGRETO_AGGIORNAMENTO>.
 import {timingSafeEqual} from 'crypto'
-import settori from '../../data/settori'
-import {logStructuredError} from '../../lib/logging'
+import {invalidaElenchi} from '../../lib/pannello.js'
+import settori from '../../data/settori.js'
+import {logStructuredError} from '../../lib/logging.js'
 
 // rigenerare fino a una dozzina di pagine dal pannello può superare i 10 s predefiniti di Vercel
 export const config = {maxDuration: 60}
@@ -37,6 +38,7 @@ export default async function aggiorna(req, res) {
   if (!chiaveGiusta(req)) return res.status(401).json({errore: 'chiave'})
   const voci = Array.isArray(req.body?.voci) ? req.body.voci.slice(0, 50) : []
   const pagine = [...new Set(voci.flatMap(pagineDa))]
+  invalidaElenchi(voci)
   const esiti = await Promise.allSettled(pagine.map(p => res.revalidate(p)))
   const fallite = pagine.filter((p, i) => esiti[i].status === 'rejected')
   // una pagina eliminata o mai esistita fallisce: non è un errore del pannello

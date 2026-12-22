@@ -55,7 +55,7 @@ function lastmodOf(tipo, v) {
   // gli annunci hanno solo il giorno: isoRoma vuole anche l'ora
   if (tipo === 'annunci') return isoRoma(`${v.data}T12:00`)
   if (tipo !== 'eventi') return isoRoma(v.data)
-  const fine = isoRoma(v.endDate || v.startDate)
+  const fine = v.endDateISO || isoRoma(v.endDate || v.startDate)
   return fine && Date.parse(fine) <= Date.now() ? fine : undefined
 }
 

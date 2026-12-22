@@ -3,6 +3,11 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+// Le schede piccole sono larghe al massimo metà griglia su tablet e un
+// quarto su desktop. Conserviamo l'originale per le grandi e gli schermi densi.
+const mobile = '(max-width: 800px)'
+const schedaPiccola = `${mobile}, (max-width: 1920px) and (max-resolution: 1.5dppx)`
+
 export default function GrigliaRivista({items, visibili = items.length}) {
   return (
     <ul className="cin-rivista">
@@ -10,17 +15,25 @@ export default function GrigliaRivista({items, visibili = items.length}) {
         <li key={it.href} hidden={i >= visibili}>
           <Link href={it.href}>
             {it.image?.src && (
-              <Image
-                src={it.image.src}
-                alt={it.image.alt || ''}
-                fill
-                // la prima di ogni gruppo da cinque occupa metà riga
-                sizes={
-                  i % 5 === 0
-                    ? '(min-width: 1024px) 50vw, 100vw'
-                    : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
-                }
-              />
+              <picture>
+                {it.image.small && (
+                  <source
+                    media={i % 5 === 0 ? mobile : schedaPiccola}
+                    srcSet={it.image.small}
+                  />
+                )}
+                <Image
+                  src={it.image.src}
+                  alt={it.image.alt || ''}
+                  fill
+                  // la prima di ogni gruppo da cinque occupa metà riga
+                  sizes={
+                    i % 5 === 0
+                      ? '(min-width: 1024px) 50vw, 100vw'
+                      : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+                  }
+                />
+              </picture>
             )}
             <span className="cin-rivista__scrim" />
             {/* div e h3: un titolo non può stare dentro uno span */}

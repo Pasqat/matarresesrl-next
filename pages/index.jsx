@@ -444,9 +444,11 @@ export default function Home({
   )
 }
 export async function getStaticProps() {
-  const lastTwoProjects = await getLastTwoProjects()
-  const event = await getEvents()
-  const {recensioni, marchi} = await vetrina()
+  const [lastTwoProjects, event, {recensioni, marchi}] = await Promise.all([
+    getLastTwoProjects(),
+    getEvents(),
+    vetrina(),
+  ])
   return {
     // la home mostra solo il prossimo evento: niente testi degli altri nei props
     props: {

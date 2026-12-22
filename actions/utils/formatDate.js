@@ -1,5 +1,5 @@
 import {format, isFuture, parseISO} from 'date-fns'
-import {it} from 'date-fns/locale'
+import it from 'date-fns/locale/it/index.js'
 
 export const formatDate = date => {
   const newDate = new Date(date)
