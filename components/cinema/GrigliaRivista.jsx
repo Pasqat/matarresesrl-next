@@ -10,17 +10,22 @@ export default function GrigliaRivista({items, visibili = items.length}) {
         <li key={it.href} hidden={i >= visibili}>
           <Link href={it.href}>
             {it.image?.src && (
-              <Image
-                src={it.image.src}
-                alt={it.image.alt || ''}
-                fill
-                // la prima di ogni gruppo da cinque occupa metà riga
-                sizes={
-                  i % 5 === 0
-                    ? '(min-width: 1024px) 50vw, 100vw'
-                    : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
-                }
-              />
+              <picture>
+                {it.image.small && (
+                  <source media="(max-width: 800px)" srcSet={it.image.small} />
+                )}
+                <Image
+                  src={it.image.src}
+                  alt={it.image.alt || ''}
+                  fill
+                  // la prima di ogni gruppo da cinque occupa metà riga
+                  sizes={
+                    i % 5 === 0
+                      ? '(min-width: 1024px) 50vw, 100vw'
+                      : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw'
+                  }
+                />
+              </picture>
             )}
             <span className="cin-rivista__scrim" />
             {/* div e h3: un titolo non può stare dentro uno span */}

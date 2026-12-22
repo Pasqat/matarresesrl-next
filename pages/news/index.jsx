@@ -10,6 +10,7 @@ import Image from 'next/image'
 import TitoloDueTempi from '../../components/cinema/TitoloDueTempi'
 import {CaricaAltri} from '../../components/editoriale/FiltriArchivio'
 
+import {primaPagina, schedeNews} from '../../lib/archivi.mjs'
 import {filterPosts} from '../../actions/utils/blog'
 import {formatDate} from '../../actions/utils/formatDate'
 import {getAllPosts} from '../../lib/query/post'
@@ -25,7 +26,7 @@ export default function News({data}) {
   const router = useRouter()
 
   const searchParams = Array.isArray(router.query.q)
-    ? router.query.q.join('+')
+    ? router.query.q.join(' ')
     : router.query.q
   const searchInputRef = React.useRef(null)
 
@@ -40,7 +41,7 @@ export default function News({data}) {
   // (es. attrezzatura-professionale): i trattini diventano spazi.
   const {isReady} = router
   React.useEffect(() => {
-    if (isReady && searchParams) setQuery(searchParams.replace(/-/g, ' '))
+    if (isReady) setQuery((searchParams || '').replace(/-/g, ' '))
   }, [isReady, searchParams])
 
   const query = queryValue.trim()
@@ -51,12 +52,9 @@ export default function News({data}) {
 
   const [categoria, setCategoria] = React.useState('')
   const filtri = Boolean(query || categoria)
-  // in cima l'articolo scelto «In evidenza» nel pannello, altrimenti il più recente
-  const featured = data.posts?.find(p => p.inEvidenza) ?? data.posts?.[0]
-  const ultimi = data.posts?.filter(p => p !== featured).slice(0, 4) ?? []
-  const inPrimaPagina = React.useMemo(
-    () => new Set(data.posts?.slice(0, 5).map(p => p.slug)),
-    [data.posts],
+  const {featured, ultimi, inPrimaPagina} = React.useMemo(
+    () => primaPagina(allPosts),
+    [allPosts],
   )
 
   const matchingPosts = React.useMemo(
@@ -240,7 +238,7 @@ export default function News({data}) {
                     onClick={() => {
                       setQuery('')
                       setCategoria(arg.nome)
-                      archivioRef.current?.scrollIntoView({behavior: 'smooth'})
+                      archivioRef.current?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
                     }}
                   >
                     <span className="font-[family-name:var(--font-accent)] text-[40px] italic leading-none text-fiamma">
@@ -276,17 +274,15 @@ export default function News({data}) {
                     type="search"
                     placeholder="Cerca un argomento…"
                     value={queryValue}
-                    onChange={e =>
-                      setQuery(e.currentTarget.value.toLowerCase())
-                    }
+                    onChange={e => setQuery(e.currentTarget.value)}
                     onKeyUp={e => {
                       if (e.key !== 'Enter') return
                       resultsRef.current
                         ?.querySelector('a')
                         ?.focus({preventScroll: true})
-                      resultsRef.current?.scrollIntoView({behavior: 'smooth'})
+                      resultsRef.current?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
                       router.push(
-                        {query: {q: e.currentTarget.value.toLocaleLowerCase()}},
+                        {query: {q: e.currentTarget.value}},
                         '',
                         {
                           scroll: false,
@@ -381,6 +377,7 @@ export default function News({data}) {
 
             {hasMorePosts ? (
               <CaricaAltri
+                resultsRef={resultsRef}
                 shown={shown}
                 total={posts.length}
                 nomi={['articolo', 'articoli']}
@@ -401,24 +398,12 @@ export async function getStaticProps({preview = false}) {
   const categories = data.categories
     .filter(category => category.count > 0)
     .map(c => c.name)
-  const tags = data.tags.filter(tags => tags.count > 0).map(t => t.name)
 
   return {
     props: {
       data: {
         categories,
-        tags,
-        posts: data.posts.map(item => ({
-          ...item,
-          featuredImage: item.featuredImage?.node
-            ? {
-                node: {
-                  mediaItemUrl: item.featuredImage.node.mediaItemUrl,
-                  altText: item.featuredImage.node.altText,
-                },
-              }
-            : null,
-        })),
+        posts: schedeNews(data.posts),
       },
       preview,
     },

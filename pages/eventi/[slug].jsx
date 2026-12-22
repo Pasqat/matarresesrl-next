@@ -122,7 +122,7 @@ export default function Events({event}) {
         <div className="site-shell grid gap-12 pb-20 pt-36 lg:grid-cols-12 lg:items-center lg:pb-28 lg:pt-44">
           <div className="lg:col-span-6">
             <span className="eyebrow-cinema">
-              {event.isFutureDate ? 'In programma' : 'Evento concluso'}
+              {event.isFutureDate ? 'In programma' : event.inCorso ? 'Evento in corso' : 'Evento concluso'}
             </span>
             <h1
               id="page-title"
@@ -182,7 +182,7 @@ export default function Events({event}) {
               id="iscrizione-title"
               className="type-display text-[clamp(22px,2vw,28px)]"
             >
-              {event.isFutureDate ? 'Iscrizione' : 'Evento concluso'}
+              {event.isFutureDate ? 'Iscrizione' : event.inCorso ? 'Evento in corso' : 'Evento concluso'}
             </h2>
             <dl className="mt-6">
               {scheda.map(([voce, valore]) => (

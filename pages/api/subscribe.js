@@ -1,6 +1,6 @@
 import crypto from 'crypto'
-import {logStructuredError} from '../../lib/logging'
-import {newsletterGroups} from '../../data/newsletter-groups'
+import {logStructuredError} from '../../lib/logging.js'
+import {newsletterGroups} from '../../data/newsletter-groups.js'
 
 // Iscrizione alla newsletter su Mailchimp (pubblico "All contacts").
 // Il settore scelto nel form va sia nel campo "Settore" (MMERGE5) sia nel tag
@@ -19,6 +19,7 @@ const ERRORE =
 async function mailchimp(path, method, body) {
   const response = await fetch(`https://${DC}.api.mailchimp.com/3.0${path}`, {
     method,
+    signal: AbortSignal.timeout(8000),
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Basic ${Buffer.from(`sito:${API_KEY}`).toString(
@@ -32,7 +33,11 @@ async function mailchimp(path, method, body) {
 }
 
 export default async function Subscribe(req, res) {
-  const {email, name, groupId, company, honeypot} = req.body
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST')
+    return res.status(405).json({error: 'Metodo non consentito'})
+  }
+  const {email, name, groupId, company, honeypot} = req.body ?? {}
 
   // Stesso campo trappola del form: un bot lo compila, una persona no
   if (honeypot) {
@@ -41,7 +46,7 @@ export default async function Subscribe(req, res) {
 
   const indirizzo = String(email || '').trim()
   if (!indirizzo) {
-    return res.status(400).json({error: 'Email is required'})
+    return res.status(400).json({error: 'Inserisci il tuo indirizzo email.'})
   }
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -69,9 +74,15 @@ export default async function Subscribe(req, res) {
     // Chi è già iscritto con altri settori li tiene: "Ristorante;Bar", come
     // negli import
     const prima = await mailchimp(membro, 'GET')
+    // Se la lettura fallisce, un PUT senza i settori precedenti li cancellerebbe.
+    if (prima.status !== 200 && prima.status !== 404)
+      throw new Error(`Mailchimp lettura: ${prima.status}`)
     const settori =
       (prima.status === 200 && prima.parsed.merge_fields?.MMERGE5) || ''
-    const elenco = settori.split(';').filter(Boolean)
+    const elenco = settori
+      .split(';')
+      .map(s => s.trim())
+      .filter(Boolean)
     const settore = elenco.includes(groupId)
       ? settori
       : [...elenco, groupId].join(';')
@@ -111,20 +122,17 @@ export default async function Subscribe(req, res) {
           error: "L'indirizzo e-mail inserito non è valido.",
         })
       }
-      throw new Error(
-        `Mailchimp ${status}: ${parsed.title} ${parsed.detail || ''}`,
-      )
+      throw new Error(`Mailchimp iscrizione: ${status}`)
     }
 
-    const tag = await mailchimp(`${membro}/tags`, 'POST', {
-      tags: [{name: groupId, status: 'active'}],
-    })
-    if (tag.status >= 400) {
-      // L'iscrizione c'è: il tag mancante si vede nel log, non blocca
-      logStructuredError(
-        'api-subscribe-tag',
-        new Error(`Mailchimp ${tag.status}: ${tag.parsed.title}`),
-      )
+    // L'iscrizione è confermata anche se il secondo servizio non risponde.
+    try {
+      const tag = await mailchimp(`${membro}/tags`, 'POST', {
+        tags: [{name: groupId, status: 'active'}],
+      })
+      if (tag.status >= 400) throw new Error(`Mailchimp tag: ${tag.status}`)
+    } catch {
+      logStructuredError('api-subscribe-tag', new Error('Tag non applicato'))
     }
 
     return res.status(201).json({
@@ -134,7 +142,12 @@ export default async function Subscribe(req, res) {
           : `${indirizzo} Iscrizione avvenuta con successo`,
     })
   } catch (error) {
-    logStructuredError('api-subscribe', error)
+    const messaggio = /^Mailchimp (lettura|iscrizione): \d{3}$/.test(
+      error?.message,
+    )
+      ? error.message
+      : 'Servizio newsletter non disponibile'
+    logStructuredError('api-subscribe', new Error(messaggio))
     return res.status(500).json({error: ERRORE})
   }
 }

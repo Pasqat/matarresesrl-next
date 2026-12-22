@@ -15,6 +15,10 @@ function filterPosts(posts, searchString) {
         maxRanking: matchSorterRankings.CONTAINS,
       },
       {
+        key: 'comune',
+        threshold: matchSorterRankings.CONTAINS,
+      },
+      {
         key: 'meta.keywords',
         threshold: matchSorterRankings.CONTAINS,
         maxRanking: matchSorterRankings.CONTAINS,
@@ -34,7 +38,7 @@ function filterPosts(posts, searchString) {
 
   const allResults = matchSorter(posts, searchString, options)
 
-  const searches = new Set(searchString.split(' '))
+  const searches = new Set(searchString.trim().split(/\s+/))
   if (searches.size < 2) {
     // if there's only one word then we're done
     return allResults

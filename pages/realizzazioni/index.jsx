@@ -12,6 +12,7 @@ import Scelta from '../../components/cinema/Scelta'
 import TitoloDueTempi from '../../components/cinema/TitoloDueTempi'
 import StructuredData from '../../components/StructuredData'
 
+import {schedaProgetto} from '../../lib/archivi.mjs'
 import {filterPosts} from '../../actions/utils/blog'
 import {getProjects} from '../../lib/query/project'
 import {ogni} from '../../lib/pannello'
@@ -31,7 +32,7 @@ export default function Realizzazioni({data}) {
   const router = useRouter()
 
   const searchParams = Array.isArray(router.query.q)
-    ? router.query.q.join('+')
+    ? router.query.q.join(' ')
     : router.query.q
   const searchInputRef = React.useRef(null)
 
@@ -46,7 +47,7 @@ export default function Realizzazioni({data}) {
   // (es. sale-ricevimenti): i trattini diventano spazi.
   const {isReady} = router
   React.useEffect(() => {
-    if (isReady && searchParams) setQuery(searchParams.replace(/-/g, ' '))
+    if (isReady) setQuery((searchParams || '').replace(/-/g, ' '))
   }, [isReady, searchParams])
 
   const query = queryValue.trim()
@@ -168,23 +169,21 @@ export default function Realizzazioni({data}) {
                   <input
                     ref={searchInputRef}
                     type="search"
-                    placeholder="Cerca un locale…"
+                    placeholder="Cerca un locale o un comune…"
                     value={queryValue}
-                    onChange={e =>
-                      setQuery(e.currentTarget.value.toLocaleLowerCase())
-                    }
+                    onChange={e => setQuery(e.currentTarget.value)}
                     onKeyUp={e => {
                       if (e.key !== 'Enter') return
                       resultsRef.current
                         ?.querySelector('a')
                         ?.focus({preventScroll: true})
-                      resultsRef.current?.scrollIntoView({behavior: 'smooth'})
+                      resultsRef.current?.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'})
                       fbq.event('Search', {
                         content_category: 'realizzazioni',
                         search_string: query,
                       })
                       router.push(
-                        {query: {q: e.currentTarget.value.toLocaleLowerCase()}},
+                        {query: {q: e.currentTarget.value}},
                         '',
                         {scroll: false},
                       )
@@ -252,8 +251,9 @@ export default function Realizzazioni({data}) {
                       .filter(Boolean)
                       .join(' · '),
                     image: {
-                      src: p.featuredImage?.node?.mediaItemUrl,
-                      alt: p.featuredImage?.node?.altText,
+                      src: p.image?.src,
+                      small: p.image?.small,
+                      alt: p.image?.alt,
                     },
                   }))}
                 />
@@ -262,6 +262,7 @@ export default function Realizzazioni({data}) {
 
             {hasMorePosts ? (
               <CaricaAltri
+                resultsRef={resultsRef}
                 shown={shown}
                 total={posts.length}
                 nomi={['progetto', 'progetti']}
@@ -287,25 +288,12 @@ export async function getStaticProps() {
     .map(t => t.name)
     .sort((a, b) => b.localeCompare(a))
 
-  // const domain = process.env.NEXT_PUBLIC_DOMAIN
-
   return {
     props: {
       data: {
         tags,
         categories,
-        projects: data.projects.map(item => ({
-          ...item,
-          featuredImage: item.featuredImage?.node
-            ? {
-                node: {
-                  mediaItemUrl: item.featuredImage.node.mediaItemUrl,
-                  altText: item.featuredImage.node.altText,
-                },
-              }
-            : null,
-        })),
-        // domain,
+        projects: data.projects.map(schedaProgetto),
       },
     },
     revalidate: ogni(60 * 60 * 24),

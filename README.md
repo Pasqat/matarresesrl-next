@@ -2,31 +2,18 @@
 
 ![](/public/img/readmemd.jpg)
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with
-[`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app),
-for headless Wordpress and styled with Tailwindcss
+Il sito usa Next.js con Pages Router e Tailwind CSS. I contenuti arrivano dal CMS PHP tramite `lib/pannello.js`.
 
-## Getting Started
+## Sviluppo e verifiche
 
-install the dependencies
+Usa Node 24 e pnpm. Installa con `pnpm install --frozen-lockfile`. Parti da `.env.local.example` per configurare il CMS di prova e imposta `ODOO_ENABLED=false` in locale. Non usare credenziali reali per i test.
 
-```
-pnpm install
-```
+- `pnpm dev` avvia il sito su http://localhost:3000.
+- `pnpm test` controlla archivi, anteprime, eventi e integrazioni simulate.
+- `pnpm lint` verifica il codice.
+- `pnpm exec next build` verifica il sito senza eseguire il postbuild che riscrive sitemap e robots.txt.
 
-Remember to set the environmental variables in `.env.local` and then run the
-development server:
-
-```bash
-npm run dev
-# or
-pnpm dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the
-result.
-
----
+La rigenerazione immediata richiede lo stesso valore in `SEGRETO_AGGIORNAMENTO` e nel campo `segreto_aggiornamento` del CMS. Non usare il prefisso `NEXT_PUBLIC_` per questo segreto.
 
 ## Odoo Integration
 
@@ -34,7 +21,7 @@ Per abilitare la sincronizzazione dei lead/contatti su Odoo, configura queste
 variabili in `.env.local`:
 
 - `ODOO_ENABLED=true` – Abilita la sync Odoo.
-- `ODOO_URL` – URL del tuo Odoo (es: `https://your-odoo-domain.com`).
+- `ODOO_URL` – URL HTTPS del tuo Odoo (es: `https://your-odoo-domain.com`).
 - `ODOO_DB` – Nome del database Odoo.
 - `ODOO_USER` – Email dell’utente Odoo.
 - `ODOO_API_KEY` – API key generata su Odoo (la password non è più usata).

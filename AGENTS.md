@@ -14,11 +14,11 @@ pnpm format       # ESLint with --fix
 
 > **Package manager: `pnpm`** — there is no `yarn.lock`. The README references yarn but it is outdated.
 
-There are no automated tests in this project.
+Run `pnpm test` (Node 24) for the automated regression suite. External calls are mocked.
 
 ## Architecture
 
-**Next.js 14 Pages Router** — no App Router. All routes live in `pages/`.
+**Next.js 16 Pages Router** — no App Router. All routes live in `pages/`.
 
 ### Backend
 Content comes from the **Matarrese pannello** (separate PHP app, online at cms.matarrese.it; WordPress is retired). `lib/pannello.js` reads its public JSON at `${NEXT_PUBLIC_PANNELLO_URL}/dati/*` (with `lib/fetchWithRetry.js`) and reshapes it into the objects the pages read. `lib/query/` (`post.js`, `project.js`, `event.js`) are thin wrappers the pages call from `getStaticProps`. Detail pages are generated on first visit (ISR); the sitemap lists them by reading the slugs from the pannello (`next-sitemap.config.js`).
@@ -27,13 +27,13 @@ Content comes from the **Matarrese pannello** (separate PHP app, online at cms.m
 | Route | Purpose |
 |-------|---------|
 | `contact.js` | Contact form → Resend email + optional Odoo CRM lead |
-| `subscribe.js` | Newsletter signup → MailerLite |
+| `subscribe.js` | Newsletter signup → Mailchimp |
 | `anteprima.js` / `exit-preview.js` | Preview of a pannello draft: the pannello signs the link, `anteprima.js` checks it and turns on Next preview mode; no login |
 
 ### Integrations
 - **Resend** — transactional email from `contact.js`. Requires `RESEND_API_KEY`, `CONTACT_FROM`, `CONTACT_TO`.
-- **Odoo CRM** (`lib/odoo.js`) — lead creation via XML-RPC. Enabled by `ODOO_ENABLED=true`. IDs for tag and source are configurable via `ODOO_TAG_ID` / `ODOO_SOURCE_ID` (defaults: 14 / 11). Includes exponential backoff retry.
-- **MailerLite** — newsletter groups fetched at build time in `lib/newsletter.js`.
+- **Odoo CRM** (`lib/odoo.js`) — lead creation via XML-RPC. Enabled by `ODOO_ENABLED=true`. IDs for tag and source are configurable via `ODOO_TAG_ID` / `ODOO_SOURCE_ID` (defaults: 14 / 11). Uses HTTPS with a five-second timeout. Do not retry CRM creation automatically.
+- **Mailchimp** — newsletter groups maintained in `data/newsletter-groups.js`.
 - **Plausible** — analytics via `next-plausible`, always active.
 - **Facebook Pixel + Google Tag Manager** — loaded in `_app.js` only after cookie consent.
 
