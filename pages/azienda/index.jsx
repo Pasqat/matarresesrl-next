@@ -18,8 +18,9 @@ import {getLastTwoProjects} from '../../lib/query/project'
 import {logos} from '../../data/partner-logo'
 import {vetrina, ogni} from '../../lib/pannello'
 import logoAssogi from '../../public/img/logos/Assogi_logo-300x119.png'
-import fotoVito from '../../public/img/vito_matarrese.webp'
+import fotoVito from '../../public/img/azienda/soci/vito-matarrese.webp'
 import fotoPasquale from '../../public/img/azienda/soci/pasquale-matarrese.webp'
+import fotoGianni from '../../public/img/azienda/soci/gianni-matarrese.webp'
 
 const fatti = [
   ['1983', 'l’anno in cui abbiamo iniziato, ad Alberobello'],
@@ -78,15 +79,13 @@ const puntiDiForza = [
   ],
 ]
 
-// Ritratti: Pasquale dalla cartella "sito web-2026/Azienda"; Vito è la foto del sito pubblicato
-// (600x300, scatto d'evento: `posizione` tiene il volto nel riquadro verticale).
-// Gianni resta con le iniziali finché non arriva il suo ritratto.
+// Ritratti forniti da Pasquale, ritagliati in 5:6 con il volto alla stessa grandezza.
 const soci = [
   {
     nome: 'Vito Matarrese',
     iniziali: 'VM',
     foto: fotoVito,
-    posizione: '42% center',
+    posizione: 'center top',
     ruolo: 'Socio fondatore, Direzione',
     bio: 'Vito, da sempre incuriosito dalle tecnologie innovative, studia i grandi impianti della ristorazione professionale per scegliere le soluzioni migliori e tecnologicamente all’avanguardia.',
     email: 'vito.matarrese@matarrese.it',
@@ -95,7 +94,7 @@ const soci = [
     nome: 'Pasquale Matarrese',
     iniziali: 'PM',
     foto: fotoPasquale,
-    posizione: 'center 30%',
+    posizione: 'center top',
     ruolo: 'Socio, gestione interna e service',
     // bio scelta da Pasquale il 03/11/2026
     bio: 'Pasquale cura l’organizzazione interna e il service: procedure, persone e strumenti digitali che permettono all’azienda di rispondere in fretta e bene. Segue in prima persona l’assistenza tecnica e gli impianti di aspirazione.',
@@ -104,6 +103,8 @@ const soci = [
   {
     nome: 'Gianni Matarrese',
     iniziali: 'GM',
+    foto: fotoGianni,
+    posizione: 'center top',
     ruolo: 'Socio, commerciale e sviluppo nuovi mercati',
     bio: 'Gianni opera con dimestichezza nel campo della trasformazione alimentare, ottimizzando i processi di lavorazione e trovando soluzioni ottimali declinabili anche nel campo della ristorazione professionale.',
     email: 'gianni.matarrese@matarrese.it',

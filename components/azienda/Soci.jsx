@@ -7,7 +7,7 @@ export default function Soci({soci}) {
     <ul className="mt-14 grid gap-x-8 gap-y-16 md:grid-cols-3">
       {soci.map(socio => (
         <li key={socio.email} className="group">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-inox md:aspect-[4/5]">
+          <div className="relative aspect-[1/1] overflow-hidden rounded-[28px] bg-inox md:aspect-[4/5]">
             {socio.foto ? (
               <Image
                 src={socio.foto}
