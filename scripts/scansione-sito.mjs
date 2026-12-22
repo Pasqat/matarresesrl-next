@@ -3,7 +3,7 @@
 // controlla stato, tempi, title, description, H1 e canonical. Scrive il report in
 // docs/scansioni/scansione-AAAA-MM-GG.md ed esce con 1 se ci sono errori di stato.
 //
-// Uso: node scripts/scansione-sito.mjs [URL base o sitemap] [--concorrenza 2] [--lenta 5] [--max N]
+// Uso: node scripts/scansione-sito.mjs [URL base o sitemap] [--concorrenza 2] [--pausa-ms 800] [--lenta 5] [--max N]
 //   es. corepack pnpm scansione -- --max 15
 
 import {mkdir, writeFile} from 'node:fs/promises'
@@ -19,6 +19,7 @@ const opt = (nome, def) => {
 const concorrenza = opt('concorrenza', 2)
 const lentaS = opt('lenta', 5)
 const max = opt('max', Infinity)
+const pausa = opt('pausa-ms', 0)
 const base = args.find((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'))
 const sitemapUrl = !base
   ? 'https://www.matarrese.it/sitemap.xml'
@@ -27,6 +28,8 @@ const sitemapUrl = !base
   : `${base.replace(/\/$/, '')}/sitemap.xml`
 
 async function scarica(url) {
+  if (new URL(url).origin !== new URL(sitemapUrl).origin)
+    throw new Error('URL fuori dalla sitemap di origine')
   const t0 = Date.now()
   try {
     const res = await fetch(url, {
@@ -103,8 +106,11 @@ await Promise.all(
   Array.from({length: concorrenza}, async () => {
     while (prossimo < urls.length) {
       const p = await visita(urls[prossimo++])
+      if (p.stato === 429 || p.stato === 503)
+        throw new Error(`Scansione interrotta per HTTP ${p.stato} su ${p.url}`)
       pagine.push(p)
       process.stdout.write(`  ${p.stato} ${(p.ms / 1000).toFixed(1)}s ${p.url}\n`)
+      if (pausa > 0) await new Promise(resolve => setTimeout(resolve, pausa))
     }
   }),
 )
